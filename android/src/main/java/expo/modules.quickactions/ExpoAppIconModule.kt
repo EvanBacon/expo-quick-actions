@@ -27,7 +27,8 @@ class ExpoAppIconModule : Module() {
       "isSupported" to true
     )
 
-    Function("setIcon") { iconName: String? ->
+    // Returns null, the icon name or false, so the result type has to be explicit for Kotlin 2.3+.
+    Function<Any?, String?>("setIcon") { iconName: String? ->
       val mainActivityFullName = context.packageName + MAIN_ACTIVITY_ALIAS
       val currentIcon = if (SharedObject.icon.isNotEmpty()) SharedObject.icon else defaultAliasComponentName
 
