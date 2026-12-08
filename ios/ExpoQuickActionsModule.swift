@@ -84,10 +84,13 @@ public class ExpoQuickActionsModule: Module {
         // action (see AppDelegate.swift), and any later one as a regular event.
         Constants {
             didExportInitialAction = true
+            // Cleared so a JS reload (dev reload, OTA update) doesn't re-export it as `initial`.
+            let initial = toActionObject(item: initialAction)?.toDictionary()
+            initialAction = nil
             return [
                 // https://developer.apple.com/design/human-interface-guidelines/home-screen-quick-actions
                 "maxCount": 4,
-                "initial": toActionObject(item: initialAction)?.toDictionary()
+                "initial": initial
             ]
         }
                 
