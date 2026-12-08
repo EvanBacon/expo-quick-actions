@@ -71,18 +71,33 @@ func toActionObject(item: UIApplicationShortcutItem?) -> ActionObject? {
     )
 }
 
+// Accessed only on the main thread.
 var initialAction: UIApplicationShortcutItem?
+var didExportInitialAction = false
+var hasBecomeActive = false
 
 public class ExpoQuickActionsModule: Module {
     
     public func definition() -> ModuleDefinition {
         Name("ExpoQuickActions")
         
-        Constants([
-            // https://developer.apple.com/design/human-interface-guidelines/home-screen-quick-actions
-            "maxCount": 4,
-            "initial": toActionObject(item: initialAction)?.toDictionary()
-        ])
+        // Evaluated on the JS thread when JS first accesses the module. The scene delegate starts
+        // React Native and then forwards a cold-start shortcut in the same main-thread call, so the
+        // read is done on the main thread to run after that shortcut is recorded. Cleared so a JS
+        // reload (dev reload, OTA update) doesn't re-export it as `initial`.
+        Constants {
+            let consumeInitialAction = { () -> UIApplicationShortcutItem? in
+                didExportInitialAction = true
+                defer { initialAction = nil }
+                return initialAction
+            }
+            let item = Thread.isMainThread ? consumeInitialAction() : DispatchQueue.main.sync(execute: consumeInitialAction)
+            return [
+                // https://developer.apple.com/design/human-interface-guidelines/home-screen-quick-actions
+                "maxCount": 4,
+                "initial": toActionObject(item: item)?.toDictionary()
+            ]
+        }
                 
         AsyncFunction("setItems") { (items: [ActionObject]?) in
             UIApplication.shared.shortcutItems = items?.map { item in

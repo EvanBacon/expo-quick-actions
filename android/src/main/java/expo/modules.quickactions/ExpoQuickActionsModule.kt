@@ -188,11 +188,14 @@ class ExpoQuickActionsModule : Module() {
         }
 
         Constants {
+            val initial = QuickActionsSingleton.launchAction?.let {
+                mapOf("id" to it.id, "title" to it.title, "subtitle" to it.subtitle, "icon" to it.icon, "params" to it.params)
+            }
+            // Cleared so a JS reload (dev reload, OTA update) doesn't re-export it as `initial`.
+            QuickActionsSingleton.launchAction = null
             return@Constants mapOf(
                     "maxCount" to QuickActionsSingleton.maxCount,
-                    "initial" to QuickActionsSingleton.launchAction?.let {
-                mapOf("id" to it.id, "title" to it.title, "subtitle" to it.subtitle, "icon" to it.icon, "params" to it.params)
-            })
+                    "initial" to initial)
         }
 
         AsyncFunction("isSupported") {
