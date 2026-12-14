@@ -1,6 +1,6 @@
 import React from "react";
 import * as QuickActions from "./index";
-import { useRouter } from "expo-router/build/hooks";
+import { useRouter } from "expo-router";
 export function isRouterAction(action) {
     return !!action.params && isHref(action.params.href);
 }
