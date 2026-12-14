@@ -18,7 +18,15 @@ import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.records.Field
 import expo.modules.kotlin.records.Record
 
-class ActionObject(id: String, title: String, subtitle: String?, icon: String?, params: Map<String, Any>?) : Record {
+// Parameters have defaults so Kotlin generates a no-arg constructor. Without one, Expo falls back to
+// UnsafeAllocator to instantiate the Record, which fails on some Android ROMs.
+class ActionObject(
+  id: String = "",
+  title: String = "",
+  subtitle: String? = null,
+  icon: String? = null,
+  params: Map<String, Any>? = null
+) : Record {
     @Field
     val id: String = id
     @Field
