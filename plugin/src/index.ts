@@ -1,6 +1,8 @@
 import { AndroidImageProps, withAndroidAppIcon } from "./withAndroidAppIcon";
 import { withIosImageAsset, IosImageProps } from "./withIosImageAssets";
-import { ConfigPlugin } from "@expo/config-plugins";
+import { ConfigPlugin, withDangerousMod } from "@expo/config-plugins";
+import fs from "fs";
+import path from "path";
 import {
   withIosStaticQuickActions,
   IosStaticQuickActionProps,
@@ -10,6 +12,31 @@ import {
 import { validate } from "schema-utils";
 
 import schema from "./options.json";
+
+// The icons are looked up by name at runtime (`Resources.getIdentifier`), which resource shrinking cannot see.
+const withAndroidIconKeepRules: ConfigPlugin<string[]> = (config, names) => {
+  return withDangerousMod(config, [
+    "android",
+    async (config) => {
+      const dir = path.join(
+        config.modRequest.platformProjectRoot,
+        "app/src/main/res/raw",
+      );
+      const file = path.join(dir, "expo_quick_actions_keep.xml");
+      if (!names.length) {
+        await fs.promises.rm(file, { force: true });
+        return config;
+      }
+      await fs.promises.mkdir(dir, { recursive: true });
+      const keep = names.map((name) => `@mipmap/${name}`).join(",");
+      await fs.promises.writeFile(
+        file,
+        `<?xml version="1.0" encoding="utf-8"?>\n<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="${keep}" />\n`,
+      );
+      return config;
+    },
+  ]);
+};
 
 const withQuickActions: ConfigPlugin<{
   // androidActions?: IosStaticQuickActionProps[];
@@ -31,6 +58,7 @@ const withQuickActions: ConfigPlugin<{
         src: image,
       });
     });
+    config = withAndroidIconKeepRules(config, Object.keys(props.androidIcons));
   }
 
   if (props.iosIcons) {
