@@ -33,7 +33,8 @@ class ExpoAppIconReactActivityLifecycleListener : ReactActivityLifecycleListener
         isPaused = true
 
         handler.postDelayed({
-            if (isPaused && isAppInBackground(activity)) {
+            // Without a pending icon there is nothing to apply, so skip the ActivityManager call.
+            if (isPaused && SharedObject.icon.isNotEmpty() && isAppInBackground(activity)) {
                 Log.d(TAG, "App is in the background; applying icon change")
                 applyIconChange()
             } else {
